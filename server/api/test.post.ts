@@ -27,7 +27,7 @@ export default defineEventHandler(async (event) => {
     range: 'Sheet1!A:F',
     valueInputOption: 'USER_ENTERED',
     requestBody: {
-      values: [[12.99 , 'jumbo', 'expense', 'food', '12-12-2024', new Date() ]],
+      values: [[12.99 , 'description', 'is_expense', 'category', '12-12-2024', new Date() ]],
     },
   })
 

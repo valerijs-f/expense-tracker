@@ -1,6 +1,34 @@
 <template>
-  <div>
-    <NuxtRouteAnnouncer />
-    <NuxtWelcome />
-  </div>
+  <UApp>
+    <UForm class="flex flex-col gap-2 p-4 max-w-md" @submit="onSubmit">
+      <UFormField label="Is transaction an expense" required>
+        <USwitch v-model="isExpense" class="w-full"/>
+      </UFormField>
+      <UFormField label="Amount" required>
+        <UInputNumber v-model="amount" :step="0.01" class="w-full"/>
+      </UFormField>
+      <UFormField label="Category" required>
+        <UInputMenu v-model="selectedCategory" :items="allCategories" class="w-full"/>
+      </UFormField>
+      <UFormField label="Date" required>
+        <UInputDate v-model="expenseDate" locale="en-GB" class="w-full"/>
+      </UFormField>
+      <UFormField label="Description">
+        <UInput v-model="description" class="w-full"/> 
+      </UFormField>
+      <UButton label="Button" type="submit" class="cursor-pointer justify-center" />
+    </UForm>
+  </UApp>
 </template>
+
+<script setup lang="ts">
+import { today, getLocalTimeZone } from '@internationalized/date'
+const isExpense = ref(true)
+const description = ref('')
+const amount = ref(0)
+const expenseDate = shallowRef(
+  today(getLocalTimeZone())
+)
+const allCategories = ref(['Food', 'Health', 'Household', 'Attractions'])
+const selectedCategory = ref('Food')
+</script>
