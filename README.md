@@ -1,0 +1,52 @@
+# Getting started
+
+Look at the [Nuxt documentation](https://nuxt.com/docs/getting-started/introduction) to learn more.
+
+## Project
+
+Project aims to automate adding expenses to the google sheet, which me and my girlfriend have been doing manually for several years now. The idea is to create a simple app, use it as Telegram Mini App and modify the expense sheet with it.
+
+## Prerequisites
+
+### Google cloud
+- Google cloud project
+- Enabled Google sheets api
+- Google service account
+- Google sheets shared with service account (editor role)
+
+### Telegram Mini App
+- TODO
+
+## Setup
+
+Make sure to install dependencies:
+
+```bash
+# npm
+npm install
+```
+
+## Development Server
+
+Start the development server on `http://localhost:3000`:
+
+```bash
+# npm
+npm run dev
+```
+
+## Production
+
+Build the application for production:
+
+```bash
+# npm
+npm run build
+```
+
+Locally preview production build:
+
+```bash
+# npm
+npm run preview
+```
