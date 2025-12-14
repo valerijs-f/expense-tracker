@@ -31,4 +31,19 @@ const expenseDate = shallowRef(
 )
 const allCategories = ref(['Food', 'Health', 'Household', 'Attractions'])
 const selectedCategory = ref('Food')
+
+const onSubmit = async () => {
+  const payload = {
+    amount: amount.value,
+    description: description.value,
+    isExpense: isExpense.value,
+    category: selectedCategory.value,
+    date: expenseDate.value.toString(),
+  }
+
+  await $fetch('/api/transactions', {
+    method: 'POST',
+    body: payload,
+  })
+}
 </script>
