@@ -16,8 +16,12 @@
       <UFormField label="Description">
         <UInput v-model="description" class="w-full"/> 
       </UFormField>
-      <UButton label="Button" type="submit" class="cursor-pointer justify-center" />
+      <UButton label="Submit" type="submit" class="cursor-pointer justify-center" />
     </UForm>
+
+    <div>
+      {{ tgFirstName || '-' }} {{ tgId || '-' }}
+    </div>
   </UApp>
 </template>
 
@@ -31,6 +35,9 @@ const expenseDate = shallowRef(
 )
 const allCategories = ref(['Food', 'Health', 'Household', 'Attractions'])
 const selectedCategory = ref('Food')
+
+const tgFirstName = ref('') 
+const tgId = ref(null) 
 
 const onSubmit = async () => {
   const payload = {
@@ -46,4 +53,17 @@ const onSubmit = async () => {
     body: payload,
   })
 }
+
+onMounted(() => {
+  const tg = window.Telegram?.WebApp
+  if (!tg) return
+
+  tg.ready()
+  
+  const user = tg.initDataUnsafe?.user
+  if (!user) return
+
+  tgFirstName.value = user.first_name
+  tgId.value = user.id
+})
 </script>

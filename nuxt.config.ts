@@ -12,5 +12,22 @@ export default defineNuxtConfig({
       spreadsheetId: process.env.GOOGLE_SPREADSHEET_ID,
     },
     public: {}
+  },
+  app: {
+    head: {
+      script: [
+        {
+          src: 'https://telegram.org/js/telegram-web-app.js',
+          defer: true
+        }
+      ]
+    }
+  },
+  vite: {
+    server: {
+      allowedHosts: [
+        process.env.ALLOWED_HOST
+      ]
+    }
   }
 })
