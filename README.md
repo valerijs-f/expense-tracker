@@ -9,12 +9,14 @@ Project aims to automate adding expenses to the google sheet, which me and my gi
 ## Prerequisites
 
 ### Google cloud
+
 - Google cloud project
 - Enabled Google sheets api
 - Google service account
 - Google sheets shared with service account (editor role)
 
 ### Telegram Mini App
+
 - TODO
 
 ## Setup
@@ -34,6 +36,18 @@ Start the development server on `http://localhost:3000`:
 # npm
 npm run dev
 ```
+
+## Try out in Telegram
+
+After creating new bot, execute
+
+```bash
+ngrok http 3000
+```
+
+Then grab the url, add it to the .env as `ALLOWED_HOST`. Add the same url to your telegram bot
+Now you can open the app in telegram and get access to the data provided by `telegram-web-app.js`
+See https://core.telegram.org/bots/webapps#initializing-mini-apps for more info
 
 ## Production
 
