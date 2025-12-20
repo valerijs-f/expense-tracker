@@ -1,0 +1,29 @@
+import { badRequest } from './errors'
+import type { TransactionSubmitRequest } from '../types/transaction'
+
+export function validateTransactionSubmit(body: unknown): TransactionSubmitRequest {
+  if (!body || typeof body !== 'object') {
+    throw badRequest('Invalid payload')
+  }
+
+  const data = body as Record<string, unknown>
+  const initData = data.initData
+  const form = data.form
+
+  if (typeof initData !== 'string') {
+    throw badRequest('Missing initData')
+  }
+  if (!form || typeof form !== 'object') {
+    throw badRequest('Missing form')
+  }
+
+  const f = form as Record<string, unknown>
+  if (!f || typeof f !== 'object') throw badRequest('Missing form')
+  if (typeof f.amount !== 'number') throw badRequest('Invalid amount')
+  if (typeof f.isExpense !== 'boolean') throw badRequest('Invalid isExpense')
+  if (!f.category || typeof f.category !== 'string') throw badRequest('Invalid category')
+  if (!f.date || typeof f.date !== 'string') throw badRequest('Invalid date')
+  if (f.description != null && typeof f.description !== 'string') throw badRequest('Invalid description')
+
+  return body as TransactionSubmitRequest
+}

@@ -11,7 +11,11 @@ export default defineNuxtConfig({
       privateKey: process.env.GOOGLE_PRIVATE_KEY,
       spreadsheetId: process.env.GOOGLE_SPREADSHEET_ID,
     },
-    public: {}
+    telegram: {
+      publicKey: process.env.TELEGRAM_PUBLIC_KEY,
+      botId: process.env.TELEGRAM_BOT_ID,
+      whitelistIds: process.env.TELEGRAM_WHITELIST_IDS, 
+    }
   },
   app: {
     head: {
@@ -26,7 +30,7 @@ export default defineNuxtConfig({
   vite: {
     server: {
       allowedHosts: [
-        process.env.ALLOWED_HOST
+        String(process.env.ALLOWED_HOST)
       ]
     }
   }

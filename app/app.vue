@@ -41,11 +41,15 @@ const tgId = ref(null)
 
 const onSubmit = async () => {
   const payload = {
-    amount: amount.value,
-    description: description.value,
-    isExpense: isExpense.value,
-    category: selectedCategory.value,
-    date: expenseDate.value.toString(),
+    initData: window.Telegram.WebApp.initData,
+    form: {
+      amount: amount.value,
+      description: description.value,
+      isExpense: isExpense.value,
+      category: selectedCategory.value,
+      date: expenseDate.value.toString(),
+    }
+
   }
 
   await $fetch('/api/transactions', {
