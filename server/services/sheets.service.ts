@@ -7,12 +7,12 @@ export async function appendTransactionRow(opts: {
   googleEmail: string
   googlePrivateKey: string
   spreadsheetId: string
-  sheetRange: string
+  sheetRangeColumns: string
   user: TelegramUser
   form: TransactionForm
 }) {
-  const { googleEmail, googlePrivateKey, spreadsheetId } = opts
-  if (!googleEmail || !googlePrivateKey || !spreadsheetId) {
+  const { googleEmail, googlePrivateKey, spreadsheetId, sheetRangeColumns } = opts
+  if (!googleEmail || !googlePrivateKey || !spreadsheetId || !sheetRangeColumns) {
     throw serverError('Missing GOOGLE_* env vars')
   }
 
@@ -34,9 +34,12 @@ export async function appendTransactionRow(opts: {
     new Date().toISOString().replace('T', ' ').slice(0, 19),
   ]]
 
+  const monthSheet = getMonthName(opts.form.date)
+  const sheetRange = `${monthSheet}!${opts.sheetRangeColumns}`
+
   const res = await sheets.spreadsheets.values.append({
     spreadsheetId,
-    range: opts.sheetRange,
+    range: sheetRange,
     valueInputOption: 'USER_ENTERED',
     requestBody: { values },
   })
@@ -45,4 +48,9 @@ export async function appendTransactionRow(opts: {
     updatedRange: res.data.updates?.updatedRange,
     updatedRows: res.data.updates?.updatedRows,
   }
+}
+
+function getMonthName(date: string | Date) {
+  const d = typeof date === 'string' ? new Date(date) : date
+  return d.toLocaleString('en-US', { month: 'long' })
 }

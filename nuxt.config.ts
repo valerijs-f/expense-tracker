@@ -9,6 +9,7 @@ export default defineNuxtConfig({
       serviceAccountEmail: process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL,
       privateKey: process.env.GOOGLE_PRIVATE_KEY,
       spreadsheetId: process.env.GOOGLE_SPREADSHEET_ID,
+      sheetRangeColumns: process.env.GOOGLE_SPREADSHEET_COLUMNS,
     },
     telegram: {
       publicKey: process.env.TELEGRAM_PUBLIC_KEY,

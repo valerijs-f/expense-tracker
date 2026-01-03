@@ -22,7 +22,7 @@ export async function submitTransaction(event: H3Event, body: TransactionSubmitR
     googleEmail: config.google.serviceAccountEmail,
     googlePrivateKey: key,
     spreadsheetId: config.google.spreadsheetId,
-    sheetRange: 'January!A:H',
+    sheetRangeColumns: config.google.sheetRangeColumns,
     user: verified.user!,
     form: body.form,
   })
