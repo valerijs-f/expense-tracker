@@ -13,7 +13,6 @@ export async function submitTransaction(event: H3Event, body: TransactionSubmitR
       .split(',')
       .map(s => s.trim())
       .filter(Boolean),
-    maxAgeSeconds: 600,
   })
 
   const key = config.google.privateKey?.replace(/\\n/gm, '\n')

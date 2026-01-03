@@ -5,7 +5,6 @@ import { verifyTelegramInitDataThirdParty } from '../utils/verifyTelegramData'
 export function verifyTelegramRequest(initData: string, config: {
   botId: string
   tgPublicKey: string
-  maxAgeSeconds: number
   whitelistIds: string[]
 }): VerifiedTelegramInitData {
   if (!config.botId) throw serverError('Missing TELEGRAM_BOT_ID')
@@ -16,7 +15,6 @@ export function verifyTelegramRequest(initData: string, config: {
       initData,
       botId: config.botId,
       tgPublicKey: config.tgPublicKey,
-      maxAgeSeconds: config.maxAgeSeconds,
     }) as VerifiedTelegramInitData
   } catch (e: unknown) {
     const message =

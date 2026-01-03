@@ -23,13 +23,11 @@ export function verifyTelegramInitDataThirdParty(opts: {
   initData: string;
   botId: string;
   tgPublicKey: string;
-  maxAgeSeconds: number;
 }): VerifiedTelegramInitData {
   const {
     initData,
     botId,
     tgPublicKey,
-    maxAgeSeconds,
   } = opts;
 
   const params = new URLSearchParams(initData);
@@ -41,9 +39,6 @@ export function verifyTelegramInitDataThirdParty(opts: {
   if (!authDateStr) throw new Error("Missing auth_date");
   const authDate = Number(authDateStr);
   if (!Number.isFinite(authDate)) throw new Error("Invalid auth_date");
-
-  const now = Math.floor(Date.now() / 1000);
-  if (now - authDate > maxAgeSeconds) throw new Error("auth_date too old");
 
   // Build data-check-string
   // Exclude hash + signature (per your doc)
