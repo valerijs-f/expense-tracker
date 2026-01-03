@@ -33,6 +33,9 @@
 import { today, getLocalTimeZone } from '@internationalized/date'
 
 const { initData, isReady } = useTelegram()
+const toast = useToast()
+const router = useRouter()
+
 const isExpense = ref(true)
 const description = ref('')
 const amount = ref(0)
@@ -59,9 +62,21 @@ const onSubmit = async () => {
 
   }
 
-  await $fetch('/api/transactions', {
-    method: 'POST',
-    body: payload,
-  })
+try {
+    await $fetch('/api/transactions', {
+      method: 'POST',
+      body: payload,
+    })
+
+    await router.push({ path: '/', query: { toast: 'success' } })
+  } catch (e: unknown) {
+    const message =
+        e instanceof Error ? e.message : 'Something went wrong'
+    toast.add({
+      title: 'Could not add transaction',
+      description: message,
+      color: 'error',
+    })
+  }
 }
 </script>

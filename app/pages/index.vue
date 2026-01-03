@@ -2,11 +2,11 @@
   <div>
       <div class="text-xl text-center mb-4">
         <p>Hello {{ user?.first_name ?? '' }} !</p>
-        <p>What would you like to do?</p>
+        <p @click="showToast">What would you like to do?</p>
       </div>
       <div class="flex flex-col gap-2 items-center">
         <ULink class="underline" to="/add">Add New Transaction</ULink>
-        <ULink class="underline" to="/check">Check Balance</ULink>
+        <!--<ULink class="underline" to="/check">Check Balance</ULink>-->
       </div>
 
   </div>
@@ -14,4 +14,18 @@
 <script setup lang="ts">
 
 const { user } = useTelegram()
+const route = useRoute()
+const router = useRouter()
+const toast = useToast()
+
+onMounted(() => {
+  if (route.query.toast === 'success') {
+    toast.add({
+      title: 'Saved!',
+      description: 'Transaction added successfully.',
+      color: 'success',
+    })
+    router.replace({ query: {} })
+  }
+})
 </script>
