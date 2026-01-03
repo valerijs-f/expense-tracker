@@ -6,17 +6,17 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css'],
   runtimeConfig: {
     google: {
-      serviceAccountEmail: process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL,
-      privateKey: process.env.GOOGLE_PRIVATE_KEY,
-      spreadsheetId: process.env.GOOGLE_SPREADSHEET_ID,
-      sheetRangeColumns: process.env.GOOGLE_SPREADSHEET_COLUMNS,
+      serviceAccountEmail: '',
+      privateKey: '',
+      spreadsheetId: '',
+      sheetRangeColumns: '',
     },
     telegram: {
-      publicKey: process.env.TELEGRAM_PUBLIC_KEY,
-      botId: process.env.TELEGRAM_BOT_ID,
-      whitelistIds: process.env.TELEGRAM_WHITELIST_IDS,
-      allowDevBypass: process.env.TELEGRAM_ALLOW_DEV_BYPASS === 'true',
-    }
+      publicKey: '',
+      botId: '',
+      whitelistIds: '',
+      allowDevBypass: false,
+    },
   },
   app: {
     head: {
