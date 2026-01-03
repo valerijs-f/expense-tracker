@@ -13,6 +13,7 @@ export async function submitTransaction(event: H3Event, body: TransactionSubmitR
       .split(',')
       .map(s => s.trim())
       .filter(Boolean),
+    allowDevBypass: config.telegram.allowDevBypass
   })
 
   const key = config.google.privateKey?.replace(/\\n/gm, '\n')
@@ -21,7 +22,7 @@ export async function submitTransaction(event: H3Event, body: TransactionSubmitR
     googleEmail: config.google.serviceAccountEmail,
     googlePrivateKey: key,
     spreadsheetId: config.google.spreadsheetId,
-    sheetRange: 'Sheet1!A:H',
+    sheetRange: 'January!A:H',
     user: verified.user!,
     form: body.form,
   })

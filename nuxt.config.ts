@@ -5,7 +5,6 @@ export default defineNuxtConfig({
   modules: ['@nuxt/eslint', '@nuxt/ui'],
   css: ['~/assets/css/main.css'],
   runtimeConfig: {
-    // server-only (not exposed to client)
     google: {
       serviceAccountEmail: process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL,
       privateKey: process.env.GOOGLE_PRIVATE_KEY,
@@ -14,7 +13,8 @@ export default defineNuxtConfig({
     telegram: {
       publicKey: process.env.TELEGRAM_PUBLIC_KEY,
       botId: process.env.TELEGRAM_BOT_ID,
-      whitelistIds: process.env.TELEGRAM_WHITELIST_IDS, 
+      whitelistIds: process.env.TELEGRAM_WHITELIST_IDS,
+      allowDevBypass: process.env.TELEGRAM_ALLOW_DEV_BYPASS === 'true',
     }
   },
   app: {

@@ -6,11 +6,23 @@ export function verifyTelegramRequest(initData: string, config: {
   botId: string
   tgPublicKey: string
   whitelistIds: string[]
+  allowDevBypass: boolean
 }): VerifiedTelegramInitData {
   if (!config.botId) throw serverError('Missing TELEGRAM_BOT_ID')
 
   let verified: VerifiedTelegramInitData
   try {
+    if (config.allowDevBypass) {
+      return {
+        user: {
+          id: 123456789,
+          username: 'local-dev',
+          first_name: 'Local',
+        },
+        authDate: Math.floor(Date.now() / 1000),
+      } as VerifiedTelegramInitData
+    }
+
     verified = verifyTelegramInitDataThirdParty({
       initData,
       botId: config.botId,
