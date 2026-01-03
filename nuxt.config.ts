@@ -9,7 +9,7 @@ export default defineNuxtConfig({
       serviceAccountEmail: '',
       privateKey: '',
       spreadsheetId: '',
-      sheetRangeColumns: '',
+      spreadsheetRangeColumns: '',
     },
     telegram: {
       publicKey: '',
