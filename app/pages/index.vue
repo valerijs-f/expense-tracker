@@ -2,7 +2,7 @@
   <div>
       <div class="text-xl text-center mb-4">
         <p>Hello {{ user?.first_name ?? '' }} !</p>
-        <p @click="showToast">What would you like to do?</p>
+        <p>What would you like to do?</p>
       </div>
       <div class="flex flex-col gap-2 items-center">
         <ULink class="underline" to="/add">Add New Transaction</ULink>
