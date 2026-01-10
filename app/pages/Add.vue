@@ -5,14 +5,13 @@
         <USwitch v-model="isExpense" size="xl" class="w-full"/>
       </UFormField>
       <UFormField label="Amount" class="text-base" required>
-        <UInputNumber 
-          v-model="amount" 
-          size="xl" 
-          :step="0.01" 
-          :min="0"     
-          :increment="false"
-          :decrement="false"
+        <UInput
+          :model-value="amountRaw"
+          inputmode="decimal"
+          size="xl"
+          placeholder="0"
           class="w-full"
+          @input="onAmountInput"
         />
       </UFormField>
       <UFormField label="Category" class="text-base" required>
@@ -25,7 +24,7 @@
       <UFormField label="Description" class="text-base">
         <UInput v-model="description" size="xl" class="w-full text-base"/> 
       </UFormField>
-      <UButton size="xl" type="submit" :disabled="isLoading || !isReady || amount === 0" class="cursor-pointer justify-center">
+      <UButton size="xl" type="submit" :disabled="isLoading || !isReady || !amount" class="cursor-pointer justify-center">
         <span v-if="!isLoading">Submit</span>
         <UIcon v-else name="i-material-symbols-progress-activity" class="size-6 animate-spin" />
       </UButton>
@@ -42,7 +41,7 @@ const isLoading = ref(false)
 
 const isExpense = ref(true)
 const description = ref('')
-const amount = ref(0)
+const amountRaw = ref('')
 const expenseDate = shallowRef(
   today(getLocalTimeZone())
 )
@@ -52,6 +51,39 @@ const expenseCategories = ref(['Rent', 'Savings', 'Food', 'Household', 'Health',
 const selectedExpenseCategory = ref('Food')
 const incomeCategories = ref(['Salary', 'Vaults', 'Extra'])
 const selectedIncomeCategory = ref('Salary')
+
+function sanitize(next: string) {
+  // Remove everything except digits, comma, dot
+  let s = next.replace(/[^\d.,]/g, '')
+
+  // Keep only the first decimal separator
+  const sepIndex = s.search(/[.,]/)
+  if (sepIndex !== -1) {
+    const before = s.slice(0, sepIndex + 1)
+    const after = s.slice(sepIndex + 1).replace(/[.,]/g, '')
+    s = before + after
+  }
+
+  // Limit to 2 decimals
+  const match = s.match(/^(\d+)([.,](\d{0,2}))?/)
+  return match ? match[0] : ''
+}
+
+function onAmountInput(e: Event) {
+  const el = e.target as HTMLInputElement
+  const sanitized = sanitize(el.value)
+
+  if (el.value !== sanitized) {
+    el.value = sanitized
+  }
+  amountRaw.value = sanitized
+}
+
+const amount = computed<number | null>(() => {
+  if (!amountRaw.value) return null
+  const n = Number(amountRaw.value.replace(',', '.'))
+  return Number.isFinite(n) ? n : null
+})
 
 const onSubmit = async () => {
   const payload = {
