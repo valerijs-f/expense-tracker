@@ -25,7 +25,10 @@
       <UFormField label="Description" class="text-base">
         <UInput v-model="description" size="xl" class="w-full text-base"/> 
       </UFormField>
-      <UButton label="Submit" size="xl" type="submit" :disabled="!isReady" class="cursor-pointer justify-center" />
+      <UButton size="xl" type="submit" :disabled="isLoading || !isReady || amount === 0" class="cursor-pointer justify-center">
+        <span v-if="!isLoading">Submit</span>
+        <UIcon v-else name="i-material-symbols-progress-activity" class="size-6 animate-spin" />
+      </UButton>
     </UForm>
 </div>
 </template>
@@ -35,6 +38,7 @@ import { today, getLocalTimeZone } from '@internationalized/date'
 const { initData, isReady } = useTelegram()
 const toast = useToast()
 const router = useRouter()
+const isLoading = ref(false)
 
 const isExpense = ref(true)
 const description = ref('')
@@ -62,21 +66,23 @@ const onSubmit = async () => {
 
   }
 
-try {
-    await $fetch('/api/transactions', {
-      method: 'POST',
-      body: payload,
-    })
-
-    await router.push({ path: '/', query: { toast: 'success' } })
+  try {
+      isLoading.value = true
+      await $fetch('/api/transactions', {
+        method: 'POST',
+        body: payload,
+      })
+      await router.push({ path: '/', query: { toast: 'success' } })
   } catch (e: unknown) {
-    const message =
-        e instanceof Error ? e.message : 'Something went wrong'
-    toast.add({
-      title: 'Could not add transaction',
-      description: message,
-      color: 'error',
-    })
+      const message =
+          e instanceof Error ? e.message : 'Something went wrong'
+      toast.add({
+        title: 'Could not add transaction',
+        description: message,
+        color: 'error',
+      })
+  } finally {
+      isLoading.value = false
   }
 }
 </script>
