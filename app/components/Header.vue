@@ -1,21 +1,6 @@
 <script setup lang="ts">
-import type { NavigationMenuItem } from '@nuxt/ui'
-import Logo from './Logo.vue';
-
-const items = computed<NavigationMenuItem[]>(() => [
-    {
-        label: 'Home',
-        to: '/',
-    },
-    {
-        label: 'Add Transaction',
-        to: '/add',
-    },
-    {
-        label: 'Check Balance',
-        to: '/balance',
-    }
-])
+import Logo from './Logo.vue'
+import { navigationItems } from '~/utils/navigation'
 </script>
 
 <template>
@@ -24,11 +9,11 @@ const items = computed<NavigationMenuItem[]>(() => [
             <Logo class="h-10 w-auto rounded-md" />
         </template>
 
-        <UNavigationMenu :items="items" />
+        <UNavigationMenu :items="navigationItems" />
 
         <template #body>
             <!-- todo close menu on select-->
-            <UNavigationMenu orientation="vertical" :items="items" />
+            <UNavigationMenu orientation="vertical" :items="navigationItems" />
         </template>
 
         <template #right>
