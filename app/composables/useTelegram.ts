@@ -4,7 +4,7 @@ export function useTelegram() {
     initData: string | undefined
     platform: string
     colorScheme: string
-  }>('telegram')
+  } | null>('telegram')
 
   return {
     telegram,

@@ -1,20 +1,36 @@
 export default defineNuxtPlugin(() => {
+  const config = useRuntimeConfig()
   const tg = window.Telegram?.WebApp
-  if (!tg) return
 
-  tg.ready()
+  const telegram = useState<{
+    user: Telegram.WebAppUser | null
+    initData: string | undefined
+    platform: string
+    colorScheme: string
+  } | null>('telegram', () => null)
 
-  const telegram = useState('telegram', () => ({
-    user: tg.initDataUnsafe?.user ?? null,
-    initData: tg.initData,
-    platform: tg.platform,
-    colorScheme: tg.colorScheme,
-  }))
+  if (tg) {
+    tg.ready()
+    telegram.value = {
+      user: tg.initDataUnsafe?.user ?? null,
+      initData: tg.initData,
+      platform: tg.platform,
+      colorScheme: tg.colorScheme,
+    }
+    return
+  }
 
-  telegram.value = {
-    user: tg.initDataUnsafe?.user ?? null,
-    initData: tg.initData,
-    platform: tg.platform,
-    colorScheme: tg.colorScheme,
+  if (config.public.telegram.allowDevBypass) {
+    telegram.value = {
+      // Must match the dev user in server/services/telegram.service.ts
+      user: {
+        id: 123456789,
+        username: 'local-dev',
+        first_name: 'Local',
+      },
+      initData: 'dev-bypass',
+      platform: 'web',
+      colorScheme: 'light',
+    }
   }
 })

@@ -1,4 +1,6 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+const allowDevBypass = process.env.NUXT_TELEGRAM_ALLOW_DEV_BYPASS === 'true'
+
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
@@ -15,7 +17,12 @@ export default defineNuxtConfig({
       publicKey: '',
       botId: '',
       whitelistIds: '',
-      allowDevBypass: false,
+      allowDevBypass,
+    },
+    public: {
+      telegram: {
+        allowDevBypass,
+      },
     },
   },
   app: {
