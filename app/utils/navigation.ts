@@ -20,9 +20,12 @@ export const navigationItems: NavigationMenuItem[] = [
 ]
 
 export function breadcrumbsForPath(path: string): BreadcrumbItem[] {
-  if (path === '/') return []
+  const normalizedPath = path.replace(/\/$/, '').toLowerCase() || '/'
+  if (normalizedPath === '/') return []
 
-  const current = navigationItems.find((item) => item.to === path)
+  const current = navigationItems.find(
+    (item) => typeof item.to === 'string' && item.to.toLowerCase() === normalizedPath,
+  )
   if (!current?.label) return [{ label: 'Home', to: '/' }]
 
   return [
