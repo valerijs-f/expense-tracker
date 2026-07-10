@@ -1,31 +1,42 @@
 <template>
   <div>
-    <UForm class="flex flex-col gap-2" @submit="fetchBalance">
-      <UFormField label="Month" class="text-base" required>
-        <USelect
-          v-model="selectedMonth"
-          :items="options"
-          size="xl"
-          class="w-full"
-          placeholder="Select month"
-        />
-      </UFormField>
+    <div class="flex items-start justify-between gap-4 mb-4">
+      <div>
+        <p class="text-xl font-medium">Balance</p>
+      </div>
       <UButton
-        size="xl"
-        type="submit"
-        :disabled="isLoading || !isReady || !selectedMonth"
-        class="cursor-pointer justify-center"
+        size="sm"
+        variant="ghost"
+        :disabled="isLoading || !isReady"
+        class="cursor-pointer shrink-0"
+        @click="fetchBalance"
       >
-        <span v-if="!isLoading">Check Balance</span>
-        <UIcon v-else name="i-material-symbols-progress-activity" class="size-6 animate-spin" />
+        <UIcon
+          name="i-material-symbols-refresh"
+          :class="['size-5', isLoading ? 'animate-spin' : undefined]"
+        />
       </UButton>
-    </UForm>
+    </div>
 
-    <div v-if="balance" class="mt-6 text-center">
+    <UFormField label="Month" class="text-base mb-4" required>
+      <USelect
+        v-model="selectedMonth"
+        :items="options"
+        size="xl"
+        class="w-full"
+        placeholder="Select month"
+      />
+    </UFormField>
+
+    <div v-if="isLoading && !balance" class="flex justify-center py-8">
+      <UIcon name="i-material-symbols-progress-activity" class="size-8 animate-spin" />
+    </div>
+
+    <div v-else-if="balance" class="text-center">
       <p class="text-sm text-muted">{{ formattedMonth }}</p>
       <p
         class="text-3xl font-semibold"
-        :class="balance.remaining < 0 ? 'text-error' : undefined"
+        :class="balance.remaining < 0 ? 'text-error' : balance.remaining > 0 ? 'text-success' : undefined"
       >
         {{ formattedAmount }}
       </p>
@@ -68,11 +79,10 @@ const formattedAmount = computed(() => {
 })
 
 async function fetchBalance() {
-  if (!selectedMonth.value) return
+  if (!isReady.value || !selectedMonth.value) return
 
   try {
     isLoading.value = true
-    balance.value = null
 
     balance.value = await $fetch<BalanceResponse>('/api/balance', {
       method: 'POST',
@@ -93,4 +103,8 @@ async function fetchBalance() {
     isLoading.value = false
   }
 }
+
+watch([isReady, selectedMonth], ([ready, month]) => {
+  if (ready && month) fetchBalance()
+}, { immediate: true })
 </script>
