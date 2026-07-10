@@ -11,10 +11,10 @@ const items = computed<NavigationMenuItem[]>(() => [
         label: 'Add Transaction',
         to: '/add',
     },
-    // {
-    //     label: 'Check Balance',
-    //     to: '/check',
-    // }
+    {
+        label: 'Check Balance',
+        to: '/balance',
+    }
 ])
 </script>
 
