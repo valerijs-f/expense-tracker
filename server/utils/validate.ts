@@ -1,5 +1,29 @@
 import { badRequest } from './errors'
+import type { BalanceRequest } from '../types/balance'
 import type { TransactionSubmitRequest } from '../types/transaction'
+import { isCalendarMonth } from './months'
+
+export function validateBalanceRequest(body: unknown): BalanceRequest {
+  if (!body || typeof body !== 'object') {
+    throw badRequest('Invalid payload')
+  }
+
+  const data = body as Record<string, unknown>
+  const initData = data.initData
+  const month = data.month
+
+  if (typeof initData !== 'string') {
+    throw badRequest('Missing initData')
+  }
+  if (typeof month !== 'string' || !month.trim()) {
+    throw badRequest('Invalid month')
+  }
+  if (!isCalendarMonth(month)) {
+    throw badRequest('Invalid month')
+  }
+
+  return { initData, month }
+}
 
 export function validateTransactionSubmit(body: unknown): TransactionSubmitRequest {
   if (!body || typeof body !== 'object') {

@@ -15,6 +15,16 @@ Project aims to automate adding expenses to the google sheet, which me and my gi
 - Google service account
 - Google sheets shared with service account (editor role)
 
+#### Balance cell (one-time sheet setup)
+
+On each month tab (`January` … `December`), add a balance formula in the cell configured as `NUXT_GOOGLE_BALANCE_CELL` (default `I1`). Example, assuming row 1 is headers and transaction data starts in row 2:
+
+```excel
+=SUMIF(D2:D,"income",A2:A)-SUMIF(D2:D,"expense",A2:A)
+```
+
+Copy the same formula to all 12 tabs. The API reads that cell directly, so the app shows the same remaining amount as your sheet.
+
 ### Telegram Mini App
 
 - TODO

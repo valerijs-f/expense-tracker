@@ -12,6 +12,7 @@ export default defineNuxtConfig({
       privateKey: '',
       spreadsheetId: '',
       spreadsheetRangeColumns: '',
+      balanceCell: '',
     },
     telegram: {
       publicKey: '',
