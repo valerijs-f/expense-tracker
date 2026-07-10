@@ -6,6 +6,7 @@
       </div>
       <div class="flex flex-col gap-2 items-center">
         <ULink class="underline" to="/add">Add New Transaction</ULink>
+        <ULink class="underline" to="/recent">View Recent Transactions</ULink>
         <ULink class="underline" to="/balance">Check Balance</ULink>
       </div>
 

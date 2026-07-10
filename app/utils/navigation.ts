@@ -10,6 +10,10 @@ export const navigationItems: NavigationMenuItem[] = [
     to: '/add',
   },
   {
+    label: 'Recent',
+    to: '/recent',
+  },
+  {
     label: 'Check Balance',
     to: '/balance',
   },
