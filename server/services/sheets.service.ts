@@ -1,6 +1,6 @@
 import { google, sheets_v4 } from 'googleapis'
 import { badRequest, serverError } from '../utils/errors'
-import type { TransactionForm } from '../types/transaction'
+import type { StoredTransaction, TransactionForm } from '../types/transaction'
 import type { TelegramUser } from '../types/telegram'
 
 type GoogleSheetsConfig = {
@@ -22,6 +22,25 @@ function createSheetsClient(opts: GoogleSheetsConfig): sheets_v4.Sheets {
   })
 
   return google.sheets({ version: 'v4', auth })
+}
+
+function parseAmountValue(raw: unknown): number | null {
+  if (typeof raw === 'number' && Number.isFinite(raw)) {
+    return raw
+  }
+
+  if (typeof raw !== 'string' || !raw.trim()) {
+    return null
+  }
+
+  const cleaned = raw.trim().replace(/[€$£\s]/g, '').replace(',', '.')
+  const value = Number(cleaned)
+
+  if (!Number.isFinite(value)) {
+    return null
+  }
+
+  return value
 }
 
 function parseBalanceValue(raw: unknown): number {
@@ -122,4 +141,68 @@ export async function getMonthBalance(opts: GoogleSheetsConfig & {
 function getMonthName(date: string | Date) {
   const d = typeof date === 'string' ? new Date(date) : date
   return d.toLocaleString('en-US', { month: 'long' })
+}
+
+function parseStoredTransactionRow(row: unknown[]): StoredTransaction | null {
+  const [amountRaw, userRaw, descriptionRaw, typeRaw, categoryRaw, dateRaw, submittedAtRaw] = row
+
+  const amount = parseAmountValue(amountRaw)
+  const user = typeof userRaw === 'string' ? userRaw.trim() : ''
+  const description = typeof descriptionRaw === 'string' ? descriptionRaw : ''
+  const type = typeRaw === 'expense' || typeRaw === 'income' ? typeRaw : null
+  const category = typeof categoryRaw === 'string' ? categoryRaw.trim() : ''
+  const date = typeof dateRaw === 'string' ? dateRaw.trim() : ''
+  const submittedAt = typeof submittedAtRaw === 'string' ? submittedAtRaw.trim() : ''
+
+  if (amount === null || !user || !type || !category || !date || !submittedAt) {
+    return null
+  }
+
+  return {
+    amount,
+    user,
+    description,
+    type,
+    category,
+    date,
+    submittedAt,
+  }
+}
+
+export async function getRecentTransactions(opts: GoogleSheetsConfig & {
+  month: string
+  limit: number
+  userFilter?: string
+}): Promise<{ month: string; transactions: StoredTransaction[] }> {
+  const { month, limit } = opts
+  const sheets = createSheetsClient(opts)
+  const range = `${month}!A2:G`
+
+  try {
+    const res = await sheets.spreadsheets.values.get({
+      spreadsheetId: opts.spreadsheetId,
+      range,
+    })
+
+    let transactions = (res.data.values ?? [])
+      .map((row) => parseStoredTransactionRow(row))
+      .filter((row): row is StoredTransaction => row !== null)
+
+    if (opts.userFilter) {
+      transactions = transactions.filter((row) => row.user === opts.userFilter)
+    }
+
+    transactions.sort((a, b) => b.submittedAt.localeCompare(a.submittedAt))
+
+    return {
+      month,
+      transactions: transactions.slice(0, limit),
+    }
+  } catch (error: unknown) {
+    if (isH3Error(error)) {
+      throw error
+    }
+
+    throw badRequest('Could not load transactions for month')
+  }
 }
