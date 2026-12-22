@@ -4,7 +4,7 @@ import { navigationItems } from '~/utils/navigation'
 </script>
 
 <template>
-    <UHeader>
+    <UHeader :toggle="{ size: 'xl' }">
         <template #title>
             <Logo class="h-10 w-auto rounded-md" />
         </template>
@@ -13,7 +13,11 @@ import { navigationItems } from '~/utils/navigation'
 
         <template #body>
             <!-- todo close menu on select-->
-            <UNavigationMenu orientation="vertical" :items="navigationItems" />
+            <UNavigationMenu
+              orientation="vertical"
+              :items="navigationItems"
+              :ui="{ link: 'min-h-12 px-4 py-3 text-lg' }"
+            />
         </template>
 
         <template #right>
