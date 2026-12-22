@@ -1,22 +1,6 @@
 <template>
   <div>
-    <div class="flex items-start justify-between gap-4 mb-4">
-      <div>
-        <p class="text-xl font-medium">Recent transactions</p>
-      </div>
-      <UButton
-        size="sm"
-        variant="ghost"
-        :disabled="isLoading || !isReady"
-        class="cursor-pointer shrink-0"
-        @click="fetchRecent"
-      >
-        <UIcon
-          name="i-material-symbols-refresh"
-          :class="['size-5', isLoading ? 'animate-spin' : undefined]"
-        />
-      </UButton>
-    </div>
+    <h1 class="text-3xl font-semibold mb-4">Recent Transactions</h1>
 
     <UFormField label="Month" class="text-base mb-4" required>
       <USelect

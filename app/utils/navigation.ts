@@ -10,11 +10,11 @@ export const navigationItems: NavigationMenuItem[] = [
     to: '/add',
   },
   {
-    label: 'Recent',
+    label: 'Recent Transactions',
     to: '/recent',
   },
   {
-    label: 'Check Balance',
+    label: 'Balance',
     to: '/balance',
   },
 ]

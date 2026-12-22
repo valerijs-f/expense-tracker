@@ -1,5 +1,6 @@
 <template>
   <div class="flex flex-col gap-4">
+    <h1 class="text-3xl font-semibold">Add Transaction</h1>
     <UTabs
       v-model="activeTab"
       :items="tabs"

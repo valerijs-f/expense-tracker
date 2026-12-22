@@ -27,8 +27,8 @@ const toast = useToast()
 
 const links = [
   { to: '/add', icon: 'i-lucide-circle-plus', title: 'Add Transaction', description: 'Record an income or expense' },
-  { to: '/recent', icon: 'i-lucide-history', title: 'View Transactions', description: 'See your latest activity' },
-  { to: '/balance', icon: 'i-lucide-wallet', title: 'Check Balance', description: 'View your current balance' },
+  { to: '/recent', icon: 'i-lucide-history', title: 'View Transactions', description: 'See latest activity' },
+  { to: '/balance', icon: 'i-lucide-wallet', title: 'Check Balance', description: 'View current balance' },
 ]
 
 onMounted(() => {
