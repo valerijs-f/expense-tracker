@@ -71,7 +71,7 @@ const amountRaw = ref('')
 const expenseDate = shallowRef(
   today(getLocalTimeZone())
 )
-const expenseCategories = ref(['Rent', 'Savings', 'Food', 'Household', 'Health',
+const expenseCategories = ref(['Rent','Food', 'Household', 'Health',
   'Transport', 'Hobbies', 'Telecommunication', 'Selfcare', 'Clothing', 'Entertainment',
   'Traveling', 'Presents','Unexpected'])
 const selectedExpenseCategory = ref('Food')
