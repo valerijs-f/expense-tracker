@@ -76,7 +76,7 @@ const expenseCategories = ref(['Rent','Food', 'Household', 'Health',
   'Transport', 'Hobbies', 'Telecommunication', 'Selfcare', 'Clothing', 'Entertainment',
   'Traveling', 'Presents','Unexpected'])
 const selectedExpenseCategory = ref('Food')
-const incomeCategories = ref(['Salary', 'Extra'])
+const incomeCategories = ref(['Salary', 'Side Hustle', 'Refund', 'Extra'])
 const selectedIncomeCategory = ref('Salary')
 const savingModes = [
   { label: 'Saving', value: 'saving' },
