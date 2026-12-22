@@ -62,7 +62,7 @@
           <div class="text-right shrink-0">
             <p
               class="font-semibold"
-              :class="transaction.type === 'expense' ? 'text-error' : 'text-success'"
+              :class="amountClass(transaction.type)"
             >
               {{ formatAmount(transaction) }}
             </p>
@@ -101,8 +101,14 @@ watch(selectedMonth, (month) => {
 })
 
 
+function amountClass(type: StoredTransaction['type']): string {
+  if (type === 'expense') return 'text-error'
+  if (type === 'saving') return 'text-info'
+  return 'text-success'
+}
+
 function formatAmount(transaction: StoredTransaction): string {
-  const prefix = transaction.type === 'expense' ? '-' : '+'
+  const prefix = transaction.type === 'expense' || transaction.type === 'saving' ? '-' : '+'
   return `${prefix}${formatCurrency(transaction.amount)}`
 }
 

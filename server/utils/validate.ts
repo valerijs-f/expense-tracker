@@ -1,5 +1,6 @@
 import { badRequest } from './errors'
 import type { BalanceRequest } from '../types/balance'
+import { TRANSACTION_TYPES } from '../types/transaction'
 import type { RecentTransactionsRequest, TransactionSubmitRequest } from '../types/transaction'
 import { isCalendarMonth } from './months'
 
@@ -44,7 +45,9 @@ export function validateTransactionSubmit(body: unknown): TransactionSubmitReque
   const f = form as Record<string, unknown>
   if (!f || typeof f !== 'object') throw badRequest('Missing form')
   if (typeof f.amount !== 'number') throw badRequest('Invalid amount')
-  if (typeof f.isExpense !== 'boolean') throw badRequest('Invalid isExpense')
+  if (typeof f.type !== 'string' || !(TRANSACTION_TYPES as readonly string[]).includes(f.type)) {
+    throw badRequest('Invalid type')
+  }
   if (!f.category || typeof f.category !== 'string') throw badRequest('Invalid category')
   if (!f.date || typeof f.date !== 'string') throw badRequest('Invalid date')
   if (f.description != null && typeof f.description !== 'string') throw badRequest('Invalid description')

@@ -1,7 +1,10 @@
+export const TRANSACTION_TYPES = ['expense', 'income', 'saving', 'withdrawal'] as const
+export type TransactionType = typeof TRANSACTION_TYPES[number]
+
 export type TransactionForm = {
   amount: number
   description?: string
-  isExpense: boolean
+  type: TransactionType
   category: string
   date: string
 }
@@ -15,7 +18,7 @@ export type StoredTransaction = {
   amount: number
   user: string
   description: string
-  type: 'expense' | 'income'
+  type: TransactionType
   category: string
   date: string
   submittedAt: string

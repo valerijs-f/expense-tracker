@@ -1,6 +1,7 @@
 import { google, sheets_v4 } from 'googleapis'
 import { badRequest, serverError } from '../utils/errors'
-import type { StoredTransaction, TransactionForm } from '../types/transaction'
+import { TRANSACTION_TYPES } from '../types/transaction'
+import type { StoredTransaction, TransactionForm, TransactionType } from '../types/transaction'
 import type { TelegramUser } from '../types/telegram'
 
 type GoogleSheetsConfig = {
@@ -82,7 +83,7 @@ export async function appendTransactionRow(opts: GoogleSheetsConfig & {
     opts.form.amount,
     opts.user.first_name,
     opts.form.description ?? '',
-    opts.form.isExpense ? 'expense' : 'income',
+    opts.form.type,
     opts.form.category,
     opts.form.date,
     new Date().toISOString().replace('T', ' ').slice(0, 19),
@@ -149,7 +150,7 @@ function parseStoredTransactionRow(row: unknown[]): StoredTransaction | null {
   const amount = parseAmountValue(amountRaw)
   const user = typeof userRaw === 'string' ? userRaw.trim() : ''
   const description = typeof descriptionRaw === 'string' ? descriptionRaw : ''
-  const type = typeRaw === 'expense' || typeRaw === 'income' ? typeRaw : null
+  const type = (TRANSACTION_TYPES as readonly unknown[]).includes(typeRaw) ? (typeRaw as TransactionType) : null
   const category = typeof categoryRaw === 'string' ? categoryRaw.trim() : ''
   const date = typeof dateRaw === 'string' ? dateRaw.trim() : ''
   const submittedAt = typeof submittedAtRaw === 'string' ? submittedAtRaw.trim() : ''

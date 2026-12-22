@@ -53,6 +53,7 @@
 </template>
 <script setup lang="ts">
 import { today, getLocalTimeZone } from '@internationalized/date'
+import type { TransactionType } from '~/types/transaction'
 
 const { initData, isReady } = useTelegram()
 const toast = useToast()
@@ -117,12 +118,12 @@ const amount = computed<number | null>(() => {
   return Number.isFinite(n) ? n : null
 })
 
-// Saving is stored as an expense, withdrawal as income, both under "Savings: <category>"
-const isExpense = computed(() =>
-  activeTab.value === 'expense' || (activeTab.value === 'saving' && savingMode.value === 'saving'),
-)
+const type = computed<TransactionType>(() => {
+  if (activeTab.value === 'saving') return savingMode.value as 'saving' | 'withdrawal'
+  return activeTab.value as 'expense' | 'income'
+})
 const category = computed(() => {
-  if (activeTab.value === 'saving') return `Savings: ${selectedSavingCategory.value}`
+  if (activeTab.value === 'saving') return selectedSavingCategory.value
   return activeTab.value === 'expense' ? selectedExpenseCategory.value : selectedIncomeCategory.value
 })
 
@@ -132,7 +133,7 @@ const onSubmit = async () => {
     form: {
       amount: amount.value,
       description: description.value,
-      isExpense: isExpense.value,
+      type: type.value,
       category: category.value,
       date: expenseDate.value.toString(),
     }
