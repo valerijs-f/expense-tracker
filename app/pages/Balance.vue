@@ -1,22 +1,6 @@
 <template>
   <div>
-    <div class="flex items-start justify-between gap-4 mb-4">
-      <div>
-        <p class="text-xl font-medium">Balance</p>
-      </div>
-      <UButton
-        size="sm"
-        variant="ghost"
-        :disabled="isLoading || !isReady"
-        class="cursor-pointer shrink-0"
-        @click="fetchBalance"
-      >
-        <UIcon
-          name="i-material-symbols-refresh"
-          :class="['size-5', isLoading ? 'animate-spin' : undefined]"
-        />
-      </UButton>
-    </div>
+    <h1 class="text-3xl font-semibold mb-4">Balance</h1>
 
     <UFormField label="Month" class="text-base mb-4" required>
       <USelect
@@ -32,7 +16,8 @@
       <UIcon name="i-material-symbols-progress-activity" class="size-8 animate-spin" />
     </div>
 
-    <div v-else-if="balance" class="text-center">
+    <div v-else-if="balance" class="flex flex-col gap-6">
+     <div class="text-center">
       <p class="text-sm text-muted">{{ formattedMonth }}</p>
       <p
         class="text-3xl font-semibold"
@@ -40,6 +25,23 @@
       >
         {{ formattedAmount }}
       </p>
+     </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div
+          v-for="stat in stats"
+          :key="stat.type"
+          class="rounded-2xl border border-default bg-elevated p-4"
+        >
+          <div class="flex items-center gap-2 text-sm text-muted">
+            <UIcon :name="stat.icon" class="size-4" :class="stat.color" />
+            {{ stat.totalLabel }}
+          </div>
+          <p class="mt-1 text-xl font-semibold" :class="stat.color">
+            {{ formatCurrency(balance.totals[stat.type]) }}
+          </p>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -67,6 +69,8 @@ watch(selectedMonth, (month) => {
   if (!month) return
   router.replace({ query: { month } })
 })
+
+const stats = TRANSACTION_TYPES.map(type => ({ type, ...TRANSACTION_TYPE_META[type] }))
 
 const formattedMonth = computed(() => {
   if (!balance.value) return ''

@@ -20,10 +20,19 @@ Project aims to automate adding expenses to the google sheet, which me and my gi
 On each month tab (`January` … `December`), add a balance formula in the cell configured as `NUXT_GOOGLE_BALANCE_CELL` (default `I1`). Example, assuming row 1 is headers and transaction data starts in row 2:
 
 ```excel
-=SUMIF(D2:D,"income",A2:A)-SUMIF(D2:D,"expense",A2:A)
+=SUMIF(D2:D,"income",A2:A)+SUMIF(D2:D,"withdrawal",A2:A)-SUMIF(D2:D,"expense",A2:A)-SUMIF(D2:D,"saving",A2:A)
 ```
 
-Copy the same formula to all 12 tabs. The API reads that cell directly, so the app shows the same remaining amount as your sheet.
+Add one more cell per total, configured by these env vars (empty cells show as 0):
+
+| Env var | Formula |
+|---|---|
+| `NUXT_GOOGLE_INCOME_CELL` | `=SUMIF(D2:D,"income",A2:A)` |
+| `NUXT_GOOGLE_EXPENSE_CELL` | `=SUMIF(D2:D,"expense",A2:A)` |
+| `NUXT_GOOGLE_SAVING_CELL` | `=SUMIF(D2:D,"saving",A2:A)` |
+| `NUXT_GOOGLE_WITHDRAWAL_CELL` | `=SUMIF(D2:D,"withdrawal",A2:A)` |
+
+Copy the same cells and formulas to all 12 tabs. The API reads these cells directly, so the app shows the same numbers as your sheet.
 
 ### Telegram Mini App
 

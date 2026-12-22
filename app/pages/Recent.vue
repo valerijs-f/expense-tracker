@@ -1,22 +1,6 @@
 <template>
   <div>
-    <div class="flex items-start justify-between gap-4 mb-4">
-      <div>
-        <p class="text-xl font-medium">Recent transactions</p>
-      </div>
-      <UButton
-        size="sm"
-        variant="ghost"
-        :disabled="isLoading || !isReady"
-        class="cursor-pointer shrink-0"
-        @click="fetchRecent"
-      >
-        <UIcon
-          name="i-material-symbols-refresh"
-          :class="['size-5', isLoading ? 'animate-spin' : undefined]"
-        />
-      </UButton>
-    </div>
+    <h1 class="text-3xl font-semibold mb-4">Recent Transactions</h1>
 
     <UFormField label="Month" class="text-base mb-4" required>
       <USelect
@@ -28,17 +12,28 @@
       />
     </UFormField>
 
-    <UFormField label="Include everyone's transactions" class="text-base mb-4">
-      <USwitch v-model="includeAll" size="xl" class="w-full" />
-    </UFormField>
+    <UToggleGroup
+      :model-value="scope"
+      :items="scopes"
+      type="single"
+      size="xl"
+      class="w-full mb-4"
+      :ui="{ root: 'w-full', item: 'flex-1 justify-center' }"
+      @update:model-value="(v) => { if (v) scope = v as string }"
+    />
 
     <div v-if="isLoading && !recent" class="flex justify-center py-8">
       <UIcon name="i-material-symbols-progress-activity" class="size-8 animate-spin" />
     </div>
 
-    <p v-else-if="recent && recent.transactions.length === 0" class="text-center text-muted py-8">
-      No transactions logged this month yet.
-    </p>
+    <div
+      v-else-if="recent && recent.transactions.length === 0"
+      class="flex flex-col items-center gap-3 py-8 text-center"
+    >
+      <UIcon name="i-lucide-receipt-text" class="size-12 text-muted" />
+      <p class="text-muted">No transactions logged this month yet.</p>
+      <UButton to="/add" size="xl" icon="i-lucide-circle-plus">Add transaction</UButton>
+    </div>
 
     <ul v-else-if="recent" class="flex flex-col gap-2">
       <li
@@ -46,8 +41,15 @@
         :key="`${transaction.submittedAt}-${index}`"
         class="rounded-lg border border-default p-3"
       >
-        <div class="flex items-start justify-between gap-3">
-          <div class="min-w-0">
+        <div class="flex items-center gap-3">
+          <div class="flex size-10 shrink-0 items-center justify-center rounded-full bg-elevated">
+            <UIcon
+              :name="TRANSACTION_TYPE_META[transaction.type].icon"
+              class="size-5"
+              :class="TRANSACTION_TYPE_META[transaction.type].color"
+            />
+          </div>
+          <div class="min-w-0 flex-1">
             <p class="font-medium truncate">
               {{ transaction.category }}
               <span v-if="includeAll" class="text-muted font-normal">
@@ -62,7 +64,7 @@
           <div class="text-right shrink-0">
             <p
               class="font-semibold"
-              :class="transaction.type === 'expense' ? 'text-error' : 'text-success'"
+              :class="TRANSACTION_TYPE_META[transaction.type].color"
             >
               {{ formatAmount(transaction) }}
             </p>
@@ -86,7 +88,12 @@ const config = useRuntimeConfig()
 const { options, defaultMonth, isValidMonth } = useMonthOptions()
 
 const isLoading = ref(false)
-const includeAll = ref(false)
+const scopes = [
+  { label: 'Mine', value: 'mine' },
+  { label: 'Everyone', value: 'everyone' },
+]
+const scope = ref('mine')
+const includeAll = computed(() => scope.value === 'everyone')
 const recent = ref<RecentTransactionsResponse | null>(null)
 
 const selectedMonth = ref(
@@ -102,7 +109,7 @@ watch(selectedMonth, (month) => {
 
 
 function formatAmount(transaction: StoredTransaction): string {
-  const prefix = transaction.type === 'expense' ? '-' : '+'
+  const prefix = TRANSACTION_TYPE_META[transaction.type].sign
   return `${prefix}${formatCurrency(transaction.amount)}`
 }
 

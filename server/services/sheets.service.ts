@@ -1,6 +1,8 @@
 import { google, sheets_v4 } from 'googleapis'
 import { badRequest, serverError } from '../utils/errors'
-import type { StoredTransaction, TransactionForm } from '../types/transaction'
+import { TRANSACTION_TYPES } from '../types/transaction'
+import type { StoredTransaction, TransactionForm, TransactionType } from '../types/transaction'
+import type { BalanceTotals } from '../types/balance'
 import type { TelegramUser } from '../types/telegram'
 
 type GoogleSheetsConfig = {
@@ -62,6 +64,13 @@ function parseBalanceValue(raw: unknown): number {
   return value
 }
 
+function parseTotalValue(raw: unknown): number {
+  if (raw === undefined || raw === null || raw === '') {
+    return 0
+  }
+  return parseBalanceValue(raw)
+}
+
 function isH3Error(error: unknown): error is { statusCode: number } {
   return typeof error === 'object' && error !== null && 'statusCode' in error
 }
@@ -82,7 +91,7 @@ export async function appendTransactionRow(opts: GoogleSheetsConfig & {
     opts.form.amount,
     opts.user.first_name,
     opts.form.description ?? '',
-    opts.form.isExpense ? 'expense' : 'income',
+    opts.form.type,
     opts.form.category,
     opts.form.date,
     new Date().toISOString().replace('T', ' ').slice(0, 19),
@@ -138,6 +147,41 @@ export async function getMonthBalance(opts: GoogleSheetsConfig & {
   }
 }
 
+export async function getMonthTotals(opts: GoogleSheetsConfig & {
+  cells: Record<keyof BalanceTotals, string>
+  month: string
+}): Promise<BalanceTotals> {
+  const { cells, month, spreadsheetId } = opts
+  const keys = Object.keys(cells) as (keyof BalanceTotals)[]
+
+  if (keys.some(key => !cells[key])) {
+    throw serverError('Missing GOOGLE_*_CELL env vars')
+  }
+
+  const sheets = createSheetsClient(opts)
+
+  try {
+    const res = await sheets.spreadsheets.values.batchGet({
+      spreadsheetId,
+      ranges: keys.map(key => `${month}!${cells[key]}`),
+    })
+
+    const valueRanges = res.data.valueRanges ?? []
+    const totals = {} as BalanceTotals
+    keys.forEach((key, i) => {
+      totals[key] = parseTotalValue(valueRanges[i]?.values?.[0]?.[0])
+    })
+
+    return totals
+  } catch (error: unknown) {
+    if (isH3Error(error)) {
+      throw error
+    }
+
+    throw badRequest('Could not load totals for month')
+  }
+}
+
 function getMonthName(date: string | Date) {
   const d = typeof date === 'string' ? new Date(date) : date
   return d.toLocaleString('en-US', { month: 'long' })
@@ -149,7 +193,7 @@ function parseStoredTransactionRow(row: unknown[]): StoredTransaction | null {
   const amount = parseAmountValue(amountRaw)
   const user = typeof userRaw === 'string' ? userRaw.trim() : ''
   const description = typeof descriptionRaw === 'string' ? descriptionRaw : ''
-  const type = typeRaw === 'expense' || typeRaw === 'income' ? typeRaw : null
+  const type = (TRANSACTION_TYPES as readonly unknown[]).includes(typeRaw) ? (typeRaw as TransactionType) : null
   const category = typeof categoryRaw === 'string' ? categoryRaw.trim() : ''
   const date = typeof dateRaw === 'string' ? dateRaw.trim() : ''
   const submittedAt = typeof submittedAtRaw === 'string' ? submittedAtRaw.trim() : ''

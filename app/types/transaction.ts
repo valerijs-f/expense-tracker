@@ -1,8 +1,10 @@
+export type TransactionType = 'expense' | 'income' | 'saving' | 'withdrawal'
+
 export type StoredTransaction = {
   amount: number
   user: string
   description: string
-  type: 'expense' | 'income'
+  type: TransactionType
   category: string
   date: string
   submittedAt: string
