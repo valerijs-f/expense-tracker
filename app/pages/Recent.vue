@@ -28,9 +28,15 @@
       />
     </UFormField>
 
-    <UFormField label="Include everyone's transactions" class="text-base mb-4">
-      <USwitch v-model="includeAll" size="xl" class="w-full" />
-    </UFormField>
+    <UToggleGroup
+      :model-value="scope"
+      :items="scopes"
+      type="single"
+      size="xl"
+      class="w-full mb-4"
+      :ui="{ root: 'w-full', item: 'flex-1 justify-center' }"
+      @update:model-value="(v) => { if (v) scope = v as string }"
+    />
 
     <div v-if="isLoading && !recent" class="flex justify-center py-8">
       <UIcon name="i-material-symbols-progress-activity" class="size-8 animate-spin" />
@@ -86,7 +92,12 @@ const config = useRuntimeConfig()
 const { options, defaultMonth, isValidMonth } = useMonthOptions()
 
 const isLoading = ref(false)
-const includeAll = ref(false)
+const scopes = [
+  { label: 'Mine', value: 'mine' },
+  { label: 'Everyone', value: 'everyone' },
+]
+const scope = ref('mine')
+const includeAll = computed(() => scope.value === 'everyone')
 const recent = ref<RecentTransactionsResponse | null>(null)
 
 const selectedMonth = ref(
