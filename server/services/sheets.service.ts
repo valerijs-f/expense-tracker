@@ -2,6 +2,7 @@ import { google, sheets_v4 } from 'googleapis'
 import { badRequest, serverError } from '../utils/errors'
 import { TRANSACTION_TYPES } from '../types/transaction'
 import type { StoredTransaction, TransactionForm, TransactionType } from '../types/transaction'
+import type { BalanceTotals } from '../types/balance'
 import type { TelegramUser } from '../types/telegram'
 
 type GoogleSheetsConfig = {
@@ -61,6 +62,13 @@ function parseBalanceValue(raw: unknown): number {
   }
 
   return value
+}
+
+function parseTotalValue(raw: unknown): number {
+  if (raw === undefined || raw === null || raw === '') {
+    return 0
+  }
+  return parseBalanceValue(raw)
 }
 
 function isH3Error(error: unknown): error is { statusCode: number } {
@@ -136,6 +144,41 @@ export async function getMonthBalance(opts: GoogleSheetsConfig & {
     }
 
     throw badRequest('No balance data for month')
+  }
+}
+
+export async function getMonthTotals(opts: GoogleSheetsConfig & {
+  cells: Record<keyof BalanceTotals, string>
+  month: string
+}): Promise<BalanceTotals> {
+  const { cells, month, spreadsheetId } = opts
+  const keys = Object.keys(cells) as (keyof BalanceTotals)[]
+
+  if (keys.some(key => !cells[key])) {
+    throw serverError('Missing GOOGLE_*_CELL env vars')
+  }
+
+  const sheets = createSheetsClient(opts)
+
+  try {
+    const res = await sheets.spreadsheets.values.batchGet({
+      spreadsheetId,
+      ranges: keys.map(key => `${month}!${cells[key]}`),
+    })
+
+    const valueRanges = res.data.valueRanges ?? []
+    const totals = {} as BalanceTotals
+    keys.forEach((key, i) => {
+      totals[key] = parseTotalValue(valueRanges[i]?.values?.[0]?.[0])
+    })
+
+    return totals
+  } catch (error: unknown) {
+    if (isH3Error(error)) {
+      throw error
+    }
+
+    throw badRequest('Could not load totals for month')
   }
 }
 

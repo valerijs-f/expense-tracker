@@ -32,7 +32,8 @@
       <UIcon name="i-material-symbols-progress-activity" class="size-8 animate-spin" />
     </div>
 
-    <div v-else-if="balance" class="text-center">
+    <div v-else-if="balance" class="flex flex-col gap-6">
+     <div class="text-center">
       <p class="text-sm text-muted">{{ formattedMonth }}</p>
       <p
         class="text-3xl font-semibold"
@@ -40,6 +41,23 @@
       >
         {{ formattedAmount }}
       </p>
+     </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div
+          v-for="stat in stats"
+          :key="stat.key"
+          class="rounded-2xl border border-default bg-elevated p-4"
+        >
+          <div class="flex items-center gap-2 text-sm text-muted">
+            <UIcon :name="stat.icon" class="size-4" :class="stat.color" />
+            {{ stat.label }}
+          </div>
+          <p class="mt-1 text-xl font-semibold" :class="stat.color">
+            {{ formatCurrency(balance.totals[stat.key]) }}
+          </p>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -67,6 +85,13 @@ watch(selectedMonth, (month) => {
   if (!month) return
   router.replace({ query: { month } })
 })
+
+const stats = [
+  { key: 'income', label: 'Income', icon: 'i-lucide-trending-up', color: 'text-success' },
+  { key: 'expense', label: 'Expenses', icon: 'i-lucide-trending-down', color: 'text-error' },
+  { key: 'saving', label: 'Saved', icon: 'i-lucide-piggy-bank', color: 'text-info' },
+  { key: 'withdrawal', label: 'Withdrawn', icon: 'i-lucide-hand-coins', color: 'text-success' },
+] as const
 
 const formattedMonth = computed(() => {
   if (!balance.value) return ''

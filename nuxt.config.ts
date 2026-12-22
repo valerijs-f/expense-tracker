@@ -23,6 +23,10 @@ export default defineNuxtConfig({
       spreadsheetId: '',
       spreadsheetRangeColumns: '',
       balanceCell: '',
+      incomeCell: '',
+      expenseCell: '',
+      savingCell: '',
+      withdrawalCell: '',
     },
     telegram: {
       publicKey: '',
