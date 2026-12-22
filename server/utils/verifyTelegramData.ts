@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import type { VerifiedTelegramInitData } from "../types/telegram";
 
 // SPKI wrapper for raw Ed25519 public key bytes (32 bytes).
 // DER prefix: SEQUENCE { SEQUENCE { OID 1.3.101.112 } BIT STRING <32 bytes> }
@@ -12,12 +13,6 @@ function base64urlToBuffer(s: string) {
   const b64 = (s + pad).replace(/-/g, "+").replace(/_/g, "/");
   return Buffer.from(b64, "base64");
 }
-
-export type VerifiedTelegramInitData = {
-  authDate: number;
-  user?: unknown; // user is JSON in initData
-  params: Record<string, string>;
-};
 
 export function verifyTelegramInitDataThirdParty(opts: {
   initData: string;
